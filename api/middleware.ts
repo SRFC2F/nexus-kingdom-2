@@ -38,5 +38,21 @@ function requireRole(role: string) {
   });
 }
 
+function requireAdminOrSupervisor() {
+  return t.middleware(async (opts) => {
+    const { ctx, next } = opts;
+
+    if (!ctx.user || (ctx.user.role !== "admin" && ctx.user.role !== "supervisor")) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: ErrorMessages.insufficientRole,
+      });
+    }
+
+    return next({ ctx: { ...ctx, user: ctx.user } });
+  });
+}
+
 export const authedQuery = t.procedure.use(requireAuth);
 export const adminQuery = authedQuery.use(requireRole("admin"));
+export const supervisorQuery = authedQuery.use(requireAdminOrSupervisor());

@@ -1,120 +1,131 @@
-import { useEffect, useMemo, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import VoidShader from './sections/VoidShader';
-import Hero from './sections/Hero';
-import Manifesto from './sections/Manifesto';
-import ExhibitionIndex from './sections/ExhibitionIndex';
-import ExhibitionDetail from './sections/ExhibitionDetail';
-import CinematicPavilions from './sections/CinematicPavilions';
-import Footer from './sections/Footer';
-import CustomCursor from './components/CustomCursor';
-import { siteConfig } from './config';
-import { getExhibitionBySlug } from './lib/exhibitions';
+import { Routes, Route, Navigate } from "react-router";
+import { useAuth } from "@/hooks/useAuth";
+import LandingPage from "./pages/LandingPage";
+import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
+import ProfileSetupPage from "./pages/ProfileSetupPage";
+import FeedPage from "./pages/FeedPage";
+import StoriesPage from "./pages/StoriesPage";
+import MessengerPage from "./pages/MessengerPage";
+import AdminPage from "./pages/AdminPage";
+import ReportsPage from "./pages/ReportsPage";
+import PointsPage from "./pages/PointsPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
-gsap.registerPlugin(ScrollTrigger);
+function App() {
+  const { user, isAuthenticated, isLoading } = useAuth();
 
-export default function App() {
-  const [pathname, setPathname] = useState(() => window.location.pathname);
-
-  useEffect(() => {
-    // Enable smooth scroll behavior
-    document.documentElement.style.scrollBehavior = 'smooth';
-
-    // Handle anchor link clicks for smooth scroll
-    const handleClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest('a');
-      if (anchor) {
-        const href = anchor.getAttribute('href');
-        if (href && href.startsWith('#')) {
-          e.preventDefault();
-          const el = document.querySelector(href);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      }
-    };
-
-    document.addEventListener('click', handleClick);
-
-    const handlePopState = () => {
-      setPathname(window.location.pathname);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    };
-
-    window.addEventListener('popstate', handlePopState);
-
-    return () => {
-      document.removeEventListener('click', handleClick);
-      window.removeEventListener('popstate', handlePopState);
-      document.documentElement.style.scrollBehavior = '';
-    };
-  }, []);
-
-  useEffect(() => {
-    document.title = siteConfig.siteTitle || '';
-    document.documentElement.lang = siteConfig.language || '';
-
-    let metaDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!metaDescription) {
-      metaDescription = document.createElement('meta');
-      metaDescription.name = 'description';
-      document.head.appendChild(metaDescription);
-    }
-    metaDescription.content = siteConfig.siteDescription || '';
-  }, []);
-
-  const activeExhibition = useMemo(() => {
-    const match = pathname.match(/^\/exhibitions\/([^/]+)$/);
-    if (!match) return null;
-    return getExhibitionBySlug(match[1]);
-  }, [pathname]);
-
-  const navigateToExhibition = (slug: string) => {
-    const nextPath = `/exhibitions/${slug}`;
-    window.history.pushState({}, '', nextPath);
-    setPathname(nextPath);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const navigateToArchive = () => {
-    window.history.pushState({}, '', '/');
-    setPathname('/');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  if (pathname.startsWith('/exhibitions/') && activeExhibition) {
+  if (isLoading) {
     return (
-      <>
-        <CustomCursor />
-        <ExhibitionDetail exhibition={activeExhibition} onBack={navigateToArchive} />
-      </>
+      <div dir="rtl" className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#00FFFF] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="neon-text text-xl font-bold">جاري التحميل...</p>
+        </div>
+      </div>
     );
   }
 
+  const needsProfileSetup =
+    isAuthenticated &&
+    user &&
+    (!user.profileComplete || !user.age || !user.avatar);
+
   return (
-    <>
-      <CustomCursor />
-      
-      {/* Hero with Void Shader Background */}
-      <div style={{ position: 'relative', height: '100vh' }}>
-        <VoidShader />
-        <Hero />
-      </div>
-
-      {/* Exhibition Index */}
-      <ExhibitionIndex onSelect={navigateToExhibition} />
-
-      {/* Manifesto */}
-      <Manifesto />
-
-      {/* Cinematic Pavilions */}
-      <CinematicPavilions />
-
-      {/* Footer */}
-      <Footer />
-    </>
+    <div dir="rtl" className="min-h-screen bg-[#050505]">
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/dashboard"
+          element={
+            isAuthenticated ? (
+              needsProfileSetup ? (
+                <Navigate to="/profile-setup" replace />
+              ) : (
+                <DashboardPage />
+              )
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/profile-setup"
+          element={
+            isAuthenticated ? <ProfileSetupPage /> : <Navigate to="/login" replace />
+          }
+        />
+        <Route
+          path="/feed"
+          element={
+            isAuthenticated && !needsProfileSetup ? (
+              <FeedPage />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/stories"
+          element={
+            isAuthenticated && !needsProfileSetup ? (
+              <StoriesPage />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/messenger"
+          element={
+            isAuthenticated && !needsProfileSetup ? (
+              <MessengerPage />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/messenger/:userId"
+          element={
+            isAuthenticated && !needsProfileSetup ? (
+              <MessengerPage />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin-panel"
+          element={
+            isAuthenticated && user?.role === "admin" ? (
+              <AdminPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            isAuthenticated && user?.role === "admin" ? (
+              <ReportsPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+        <Route
+          path="/points"
+          element={
+            isAuthenticated && !needsProfileSetup ? <PointsPage /> : <Navigate to="/login" replace />
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </div>
   );
 }
+
+export default App;

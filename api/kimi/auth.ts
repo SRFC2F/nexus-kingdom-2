@@ -103,7 +103,8 @@ export function createOAuthCallbackHandler() {
 
       await upsertUser({
         unionId: userId,
-        name: userProfile.name,
+        username: userProfile.name || "User",
+        displayName: userProfile.name || "User",
         avatar: userProfile.avatar_url,
         lastSignInAt: new Date(),
       });

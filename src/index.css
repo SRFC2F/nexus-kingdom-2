@@ -1,63 +1,208 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --bg-primary: #ffffff;
-    --bg-secondary: #050505;
-    --bg-tertiary: #f2f2f2;
-    --text-primary: #000000;
-    --text-secondary: #666666;
-    --text-inverse: #ffffff;
-    --accent-void: #d4d4d4;
-    --font-display: 'Playfair Display', Times, serif;
-    --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
-    --font-mono: 'Space Mono', monospace;
-    --space-section: 12rem;
-    --space-element: 2rem;
-    --grid-pad: 4vw;
-
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.625rem;
+    --neon-cyan: #00FFFF;
+    --neon-blue: #00BFFF;
+    --dark-bg: #050505;
+    --dark-card: #0a0a0a;
+    --dark-surface: #111111;
+    --neon-glow: 0 0 10px rgba(0, 255, 255, 0.5), 0 0 20px rgba(0, 255, 255, 0.3), 0 0 40px rgba(0, 255, 255, 0.1);
+    --neon-glow-strong: 0 0 15px rgba(0, 255, 255, 0.8), 0 0 30px rgba(0, 255, 255, 0.5), 0 0 60px rgba(0, 255, 255, 0.3);
   }
 
   * {
-    @apply border-border;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
-    font-family: var(--font-sans);
-    color: var(--text-primary);
-    background: var(--bg-primary);
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background-color: var(--dark-bg);
+    color: #ffffff;
     overflow-x: hidden;
-    cursor: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  a, button {
-    cursor: none;
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0a0a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #00FFFF;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #00BFFF;
+  }
+}
+
+@layer components {
+  .neon-text {
+    color: #00FFFF;
+    text-shadow: var(--neon-glow);
   }
 
-  ::selection {
-    background: var(--text-primary);
-    color: var(--text-inverse);
+  .neon-text-strong {
+    color: #00FFFF;
+    text-shadow: var(--neon-glow-strong);
+  }
+
+  .neon-border {
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+  }
+
+  .neon-border-strong {
+    border: 1px solid rgba(0, 255, 255, 0.6);
+    box-shadow: var(--neon-glow);
+  }
+
+  .neon-card {
+    background: #0a0a0a;
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .neon-card:hover {
+    border-color: rgba(0, 255, 255, 0.6);
+    box-shadow: var(--neon-glow);
+    transform: translateY(-2px);
+  }
+
+  .neon-btn {
+    background: linear-gradient(135deg, #00FFFF 0%, #00BFFF 100%);
+    color: #000;
+    font-weight: 800;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Cairo', sans-serif;
+  }
+
+  .neon-btn:hover {
+    box-shadow: var(--neon-glow-strong);
+    transform: scale(1.02);
+  }
+
+  .neon-btn-outline {
+    background: transparent;
+    color: #00FFFF;
+    border: 2px solid #00FFFF;
+    border-radius: 8px;
+    padding: 10px 22px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+  }
+
+  .neon-btn-outline:hover {
+    background: rgba(0, 255, 255, 0.1);
+    box-shadow: var(--neon-glow);
+  }
+
+  .neon-input {
+    background: #111111;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.3s ease;
+    width: 100%;
+  }
+
+  .neon-input:focus {
+    outline: none;
+    border-color: #00FFFF;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+  }
+
+  .neon-input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .glass-panel {
+    background: #0a0a0a;
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    border-radius: 16px;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Scanline effect */
+  .scanlines::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 255, 255, 0.015) 2px,
+      rgba(0, 255, 255, 0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Pulse animation */
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.3); }
+    50% { box-shadow: 0 0 25px rgba(0, 255, 255, 0.6); }
+  }
+
+  .pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  /* Floating animation */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .float-anim {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  /* Glitch text effect */
+  @keyframes glitch {
+    0%, 100% { text-shadow: var(--neon-glow); }
+    25% { text-shadow: -2px 0 #00FFFF, 2px 0 #00BFFF; }
+    50% { text-shadow: 2px 0 #00FFFF, -2px 0 #00BFFF; }
+    75% { text-shadow: -1px 0 #00BFFF, 1px 0 #00FFFF; }
+  }
+
+  .glitch-text {
+    animation: glitch 0.3s ease-in-out infinite;
+  }
+
+  .rtl-grid {
+    direction: rtl;
   }
 }
